@@ -76,15 +76,9 @@ A variável analisada é `vlrLiquido`, o valor efetivamente pago de cada documen
 | mínimo | −R$ 4.193,99 |
 | máximo | R$ 184.428,00 |
 
-Três dessas medidas têm conta própria:
-
-$$\bar{x}=\frac{1}{n}\sum_{i=1}^{n}x_i \qquad\qquad s=\sqrt{\frac{\sum_{i=1}^{n}(x_i-\bar{x})^{2}}{n-1}} \qquad\qquad CV=\frac{s}{\bar{x}}$$
-
-A média soma os documentos e divide pela quantidade. O **desvio padrão** mede o afastamento típico em relação a ela e divide por **n − 1** — a conta amostral, que é a que o pandas devolve por padrão (a versão que divide por n muda o resultado só na segunda casa decimal, mas não é a que gerou a tabela). O **coeficiente de variação** põe o desvio padrão em unidades da própria média, e é isso que permite compará-lo entre variáveis de escalas diferentes — o que esta seção faz duas vezes. O **IQR** dispensa fórmula: é a distância entre o terceiro e o primeiro quartil, já registrada na tabela.
-
 A média é **4,4 vezes a mediana**. As duas medidas não descrevem a mesma coisa: metade dos documentos da base não passa de R$ 247, e a média só chega a R$ 1.075 porque uma minoria de documentos grandes a puxa para cima.
 
-O **coeficiente de variação** é **2,94**. Para dar escala a esse número, calculamos o mesmo coeficiente sobre o total gasto **por mês**, nos doze meses de 2024: **0,12**. A cota desembolsa praticamente o mesmo a cada mês. A variação enorme está no tamanho de cada documento, não no ritmo do gasto ao longo do ano.
+O **coeficiente de variação** ($CV=s/\bar{x}$) é **2,94**. Para dar escala a esse número, calculamos o mesmo coeficiente sobre o total gasto **por mês**, nos doze meses de 2024: **0,12**. A cota desembolsa praticamente o mesmo a cada mês. A variação enorme está no tamanho de cada documento, não no ritmo do gasto ao longo do ano.
 
 O **IQR** é R$ 934,87: a metade central dos documentos está entre R$ 93,00 e R$ 1.027,87. O maior documento da base, de R$ 184.428, é **179 vezes** o limite superior desse miolo.
 
@@ -178,15 +172,11 @@ Nenhum número mudou entre as duas tabelas; mudou o denominador. Comparar totais
 | assimetria de Pearson | 0,79 |
 | curtose | 299,44 |
 
-As três medidas saem de contas diferentes, e é essa diferença que a seção explora:
+As três medidas vêm de contas diferentes:
 
-$$g_{1}=\frac{1}{n}\sum_{i=1}^{n}\left(\frac{x_i-\bar{x}}{s}\right)^{3} \qquad\qquad As_{P}=3\,\frac{\bar{x}-Md}{s} \qquad\qquad g_{2}=\frac{1}{n}\sum_{i=1}^{n}\left(\frac{x_i-\bar{x}}{s}\right)^{4}-3$$
+$$As_{P}=3\,\frac{\bar{x}-Md}{s} \qquad\qquad g_{1}=\frac{1}{n}\sum_{i=1}^{n}\left(\frac{x_i-\bar{x}}{s}\right)^{3} \qquad\qquad g_{2}=\frac{1}{n}\sum_{i=1}^{n}\left(\frac{x_i-\bar{x}}{s}\right)^{4}-3$$
 
-- **$g_1$**, a assimetria de **momento**, ignora média e mediana: padroniza cada documento pelo desvio e **eleva ao cubo**. O cubo guarda o sinal do afastamento e cresce depressa, então quem decide a conta são os valores distantes do centro, não o miolo da tabela.
-- **$As_P$**, a assimetria de **Pearson**, usa só três números que já estão na seção 2: média, mediana e desvio padrão. O fator **3** não é decoração — é ele que põe a conta na mesma escala da assimetria de momento. Sem esse fator, os mesmos dados dariam 0,26. As duas versões circulam com o mesmo nome: a aula 4 escreve a que não tem o fator 3, e este relatório registra qual está usando.
-- **$g_2$**, a **curtose**, repete a conta de $g_1$ com a **quarta** potência, que apaga o sinal, e subtrai 3 para que a distribuição normal fique no zero.
-
-O pandas, que gerou os números desta seção, aplica às duas últimas uma **correção de viés amostral**; as fórmulas acima são as versões sem correção. Nesta base a correção é imperceptível: na assimetria, 11,4952 vira 11,4954 (igual até a segunda casa) e, na curtose, 299,432 vira 299,441 — é ela que separa o 299,43 que a fórmula acima devolve do 299,44 da tabela.
+Os valores da tabela saem de `skew()` e `kurt()`, que aplicam correção de viés amostral — sem ela, a curtose seria 0,01 menor. A assimetria de Pearson é a variante com o fator 3; a aula 4 traz a sem ele.
 
 As duas fórmulas de assimetria concordam no sinal e discordam na intensidade: 0,79 contra 11,50.
 
@@ -200,11 +190,7 @@ Testamos se essa cauda seria efeito de um único documento, removendo o maior va
 
 ## 7 · Valores atípicos
 
-O contrato pede os casos com |z| > 2 e a identificação das linhas. Como a tabela tem mais de 230 mil linhas, 582 parlamentares e 27 estados, calculamos o z-score **nas três unidades**. A resposta é diferente em cada uma, e a comparação é o achado desta seção.
-
-$$z_i=\frac{x_i-\bar{x}}{s}$$
-
-O z-score diz quantos desvios padrão separam um valor da média — e a média e o desvio são os **do grupo em que aquele valor foi medido**. A fórmula é a mesma nas três subseções abaixo; o que muda é a tabela em que ela roda, e é daí que vem a diferença de resposta.
+O contrato pede os casos com |z| > 2 e a identificação das linhas. Usamos o z-score ($z_i=(x_i-\bar{x})/s$), com a média e o desvio do grupo em que o valor foi medido. Como a tabela tem mais de 230 mil linhas, 582 parlamentares e 27 estados, calculamos o z-score **nas três unidades**. A resposta é diferente em cada uma, e a comparação é o achado desta seção.
 
 ### Documentos (a linha)
 
@@ -236,11 +222,9 @@ A régua marca **dois estados**: SP, com z = 2,87, e MG, com z = 2,21. Apenas ne
 
 ## 8 · Correlação entre variáveis numéricas
 
-A correlação usada aqui é a de **Pearson**, a que o `corr()` devolve por padrão:
+A correlação usada é a de Pearson:
 
 $$r=\frac{\sum_{i=1}^{n}\left(x_i-\bar{x}\right)\left(y_i-\bar{y}\right)}{\sqrt{\sum_{i=1}^{n}\left(x_i-\bar{x}\right)^{2}\;\sum_{i=1}^{n}\left(y_i-\bar{y}\right)^{2}}}$$
-
-Ela é, em essência, a média do produto dos desvios padronizados das duas variáveis — e é por isso que vive entre −1 e 1. Perto de 1, as duas sobem juntas; perto de −1, uma sobe quando a outra desce; perto de 0, não há relação em linha reta. **Linha reta** é tudo o que ela mede: não mede causa, não mede tamanho de efeito e não enxerga relação que não seja reta.
 
 A matriz de correlação entre as colunas numéricas originais (`vlrDocumento`, `vlrGlosa`, `vlrLiquido`, `numMes`, `numParcela`) não tem par útil:
 
